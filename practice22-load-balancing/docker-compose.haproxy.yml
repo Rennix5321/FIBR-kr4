@@ -1,0 +1,41 @@
+services:
+  backend1:
+    build: ./backend
+    environment:
+      PORT: 3000
+      SERVER_ID: backend-1
+    networks:
+      - app-network
+
+  backend2:
+    build: ./backend
+    environment:
+      PORT: 3000
+      SERVER_ID: backend-2
+    networks:
+      - app-network
+
+  backend3:
+    build: ./backend
+    environment:
+      PORT: 3000
+      SERVER_ID: backend-3-backup
+    networks:
+      - app-network
+
+  haproxy:
+    image: haproxy:2.9-alpine
+    ports:
+      - "8081:80"
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - backend1
+      - backend2
+      - backend3
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
